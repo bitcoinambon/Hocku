@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hocku P01 — Onyx wallet probe</title>
+  <main>
+    <h1>Onyx wallet probe</h1>
+    <p>Test funds only. Funding sends 1,000 ugnot to your disposable receiver, plus the fee shown by Adena.</p>
+    <label for="namespace">Test realm deployer address</label>
+    <input id="namespace" spellcheck="false" size="44" autocomplete="off">
+    <button type="button" id="connect">Connect or refresh Adena</button>
+    <output id="account" aria-live="polite"></output>
+    <fieldset id="actions" disabled>
+      <legend>Sign a probe call</legend>
+      <button type="button" data-target="receiver" data-operation="Observe">Observe direct caller</button>
+      <button type="button" data-target="forwarder" data-operation="Observe">Observe forwarded caller</button>
+      <button type="button" data-target="receiver" data-operation="Fund">Fund receiver</button>
+      <button type="button" data-target="receiver" data-operation="Touch">Touch as direct owner</button>
+      <button type="button" data-target="forwarder" data-operation="Touch">Try forwarded touch</button>
+      <button type="button" data-target="receiver" data-operation="Refund">Refund deposit</button>
+    </fieldset>
+    <p>Check receipts against committed Onyx data. This harness prints the wallet result without interpreting it as a confirmation.</p>
+    <pre id="result" role="status"></pre>
+  </main>
+  <script type="module">
+    import { ONYX_CHAIN, readAccount, runProbe } from "./arena.mjs";
+
+    const connect = document.querySelector("#connect");
+    const actions = document.querySelector("#actions");
+    const accountOutput = document.querySelector("#account");
+    const result = document.querySelector("#result");
+    const namespace = document.querySelector("#namespace");
+    let account;
+
+    async function run(task) {
+      actions.disabled = true;
+      connect.disabled = true;
+      namespace.disabled = true;
+      try {
+        await task();
+      } catch (error) {
+        result.textContent = error.message;
+      } finally {
+        actions.disabled = account?.chainId !== ONYX_CHAIN;
+        connect.disabled = false;
+        namespace.disabled = false;
+      }
+    }
+
+    connect.addEventListener("click", () => run(async () => {
+      account = undefined;
+      accountOutput.textContent = "";
+      result.textContent = "";
+      if (!window.adena) throw new Error("Adena extension is unavailable.");
+      await window.adena.AddEstablish("Hocku P01 Onyx wallet probe");
+      account = await readAccount(window.adena);
+      accountOutput.textContent = `${account.address} · ${account.chainId} · Adena ${window.adena.version ?? "unknown"}`;
+    }));
+
+    actions.addEventListener("click", (event) => {
+      const { target, operation } = event.target.dataset;
+      if (!target || actions.disabled) return;
+      run(async () => {
+        result.textContent = "Waiting for the wallet…";
+        const response = await runProbe(window.adena, account, namespace.value.trim(), target, operation);
+        result.textContent = JSON.stringify(response, null, 2);
+      });
+    });
+  </script>
+</html>

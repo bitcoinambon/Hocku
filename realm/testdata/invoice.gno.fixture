@@ -1,0 +1,12 @@
+package hocku
+
+import (
+	"chain"
+	"chain/banker"
+)
+
+func MintInvoiceTestCoin(cur realm) string {
+	denom := chain.CoinDenom(cur.PkgPath(), "testcoin")
+	banker.NewBanker(banker.BankerTypeRealmIssue, cur).IssueCoin(directOwner(cur), denom, 100_000_000)
+	return denom
+}

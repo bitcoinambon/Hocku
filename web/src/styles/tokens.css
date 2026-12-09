@@ -1,0 +1,51 @@
+/* Hallmark: shape: app screen | theme: Hocku DESIGN.md | genre: modern-minimal | signature: five distinct fund balances */
+/* Critique: keep money labels legible and make unavailable values clearly distinct from zero. */
+:root {
+  --primary: #f6ce4b;
+  --on-primary: #241c12;
+  --primary-active: #ffe081;
+  --primary-neutral: #efd493;
+  --primary-pale: #fff1ca;
+  --ink: #261f18;
+  --ink-deep: #38291d;
+  --body: #595046;
+  --mute: #74695e;
+  --canvas: #ffffff;
+  --canvas-soft: #faf7ef;
+  --positive: #2ead4b;
+  --positive-deep: #054d28;
+  --warning: #ffd11a;
+  --warning-deep: #b86700;
+  --warning-content: #4a3b1c;
+  --negative: #d03238;
+  --negative-deep: #a72027;
+  --negative-darkest: #a7000d;
+  --negative-bg: #320707;
+  --accent-orange: #ffc091;
+  --accent-cyan: #38c8ff;
+  --focus: var(--ink-deep);
+  --font-body: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --space-xxs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+  --display-md: 650 40px/1.1 var(--font-display);
+  --display-sm: 600 32px/38.4px var(--font-body);
+  --display-xs: 600 24px/31.2px var(--font-body);
+  --body-md: 400 16px/24px var(--font-body);
+  --body-md-strong: 600 16px/24px var(--font-body);
+  --body-sm: 400 14px/20px var(--font-body);
+  --body-sm-strong: 600 14px/20px var(--font-body);
+  --container: 1200px;
+  --public-width: 600px;
+}

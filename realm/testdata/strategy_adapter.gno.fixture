@@ -1,0 +1,180 @@
+package hocku_strategy_probe
+
+import (
+	"chain"
+	"chain/banker"
+	"chain/runtime"
+	"chain/runtime/unsafe"
+	"strconv"
+)
+
+const (
+	self      = "gno.land/r/demo/hocku_strategy_probe"
+	custodian = "gno.land/r/demo/hocku"
+	asset     = "ugnot"
+)
+
+type position struct {
+	owner address
+	net   int64
+}
+
+var positions = make(map[string]position)
+var serial int64
+var control string
+var reserved int64
+
+func SetControl(cur realm, value string) {
+	if !cur.Previous().IsUserCall() {
+		panic("direct_test_caller_required")
+	}
+	control = value
+}
+
+func Identity() (string, string, string, string) {
+	if control == "wrong_revision" {
+		return "local-strategy-test", self, "another-revision", asset
+	}
+	return "local-strategy-test", self, "test-v1", asset
+}
+
+func Owner(reference string) address {
+	return positions[reference].owner
+}
+
+func Address() address {
+	return chain.PackageAddress(self)
+}
+
+func Net(reference string) (int64, string, bool) {
+	entry, exists := positions[reference]
+	switch control {
+	case "quote_off":
+		return 0, asset, false
+	case "quote_zero":
+		return 0, asset, exists
+	case "quote_bad_asset":
+		return entry.net, "wugnot", exists
+	case "low_deposit_quote":
+		return entry.net - 1, asset, exists
+	}
+	return entry.net, asset, exists
+}
+
+// SetTestValue moves real local test funds when changing the modeled value.
+// This entry point exists only in the disposable verification realm.
+func SetTestValue(cur realm, reference string, value int64) {
+	runtime.AssertOriginCall()
+	owner := cur.Previous().Address()
+	entry, exists := positions[reference]
+	if !exists || entry.owner != owner || value < 0 {
+		panic("invalid_test_position_update")
+	}
+	delta := value - entry.net
+	funds := unsafe.OriginSend()
+	if delta > 0 {
+		if len(funds) != 1 || funds[0].Denom != asset || funds[0].Amount != delta {
+			panic("test_value_increase_must_be_funded")
+		}
+	} else {
+		if len(funds) != 0 {
+			panic("unexpected_test_funds")
+		}
+		pay(cur, owner, -delta)
+	}
+	entry.net = value
+	positions[reference] = entry
+	reserved += delta
+}
+
+func requireCustodian(cur realm) address {
+	caller := cur.Previous()
+	if caller.PkgPath() != custodian || caller.Address() != chain.PackageAddress(custodian) {
+		panic("unauthorized_adapter_caller")
+	}
+	return caller.Address()
+}
+
+func pay(cur realm, recipient address, amount int64) {
+	if amount > 0 {
+		banker.NewBanker(banker.BankerTypeRealmSend, cur).SendCoins(cur.Address(), recipient,
+			chain.Coins{{Denom: asset, Amount: amount}})
+	}
+}
+
+func Deposit(cur realm, owner address, maximum, _ int64) (string, int64, string) {
+	receiver := requireCustodian(cur)
+	if control == "paused" {
+		panic("test_deposits_paused")
+	}
+	if banker.NewReadonlyBanker().GetCoin(cur.Address(), asset) < reserved+maximum {
+		panic("test_funding_not_received")
+	}
+	refund := int64(2_000_000)
+	if maximum <= refund {
+		refund = 0
+	}
+	basis := maximum - refund
+	serial++
+	reference := "test-position-" + strconv.FormatInt(serial, 10)
+	actualOwner := owner
+	if control == "wrong_owner" {
+		actualOwner = receiver
+	}
+	positions[reference] = position{owner: actualOwner, net: basis}
+	reserved += basis
+	pay(cur, receiver, refund)
+	if control == "after_deposit" {
+		panic("test_failure_after_adapter_deposit")
+	}
+	if control == "wrong_basis" {
+		return reference, basis + 1, asset
+	}
+	if control == "wrong_asset" {
+		return reference, basis, "wugnot"
+	}
+	return reference, basis, asset
+}
+
+func Redeem(cur realm, owner address, reference string, maximum, _ int64, full bool) (string, int64, string) {
+	receiver := requireCustodian(cur)
+	entry, exists := positions[reference]
+	if !exists || entry.owner != owner {
+		panic("wrong_test_position_owner")
+	}
+	amount := entry.net
+	if !full && maximum < amount {
+		amount = maximum
+	}
+	loss := int64(0)
+	if !full {
+		switch control {
+		case "redeem_low":
+			amount--
+		case "redeem_excess":
+			amount++
+		case "floor_loss":
+			loss = 10_000
+		}
+	}
+	reserved -= amount + loss
+	if full && control != "redeem_stays_open" {
+		delete(positions, reference)
+	} else {
+		entry.net -= amount + loss
+		positions[reference] = entry
+	}
+	pay(cur, receiver, amount)
+	pay(cur, owner, loss)
+	switch control {
+	case "redeem_bad_amount":
+		return reference, amount + 1, asset
+	case "redeem_panic":
+		panic("test_failure_after_adapter_redemption")
+	}
+	return reference, amount, asset
+}
+
+func State() string {
+	return strconv.FormatInt(serial, 10) + "," + strconv.FormatInt(reserved, 10)
+}

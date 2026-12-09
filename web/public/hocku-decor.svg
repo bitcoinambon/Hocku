@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffd6e3"/><stop offset="1" stop-color="#d56385"/></linearGradient>
+    <linearGradient id="moss" x2="0" y2="1"><stop stop-color="#eafaad"/><stop offset="1" stop-color="#779a44"/></linearGradient>
+    <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffe1a1"/><stop offset="1" stop-color="#d6953f"/></linearGradient>
+    <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#d3efff"/><stop offset="1" stop-color="#6da5cd"/></linearGradient>
+  </defs>
+  <symbol id="heart" viewBox="0 0 64 64">
+    <path d="M32 55 8 31C-6 17 13 0 25 12l7 7 7-7C51 0 70 17 56 31Z" fill="url(#rose)" stroke="#b85877" stroke-width="2"/>
+    <path d="M12 22c0-6 4-9 9-8" fill="none" stroke="#fff2f6" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="tavern" viewBox="0 0 64 64">
+    <path d="M10 43c7-18 15-29 26-37 3 11 9 23 16 36Z" fill="url(#amber)" stroke="#995d27" stroke-width="2"/>
+    <path d="M25 41c-2-8 1-17 8-25" fill="none" stroke="#fff1c9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M8 42c11-5 37-5 48 0v7c-7 7-41 7-48 0Z" fill="#995d27"/>
+    <ellipse cx="32" cy="45" rx="24" ry="6" fill="#edb462"/>
+  </symbol>
+  <symbol id="land" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="28" fill="url(#moss)" stroke="#69883e" stroke-width="2"/>
+    <path d="M11 44 25 20l9 13 7-9 13 20z" fill="#426435"/>
+    <path d="m19 30 6-10 7 10-7-3z" fill="#f8f8d8"/>
+    <path d="M13 45c13-3 29-3 39 0" fill="none" stroke="#dcf5ad" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="swap" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="28" fill="url(#blue)" stroke="#5787ab" stroke-width="2"/>
+    <path d="M15 25h31l-8-8m11 22H18l8 8" fill="none" stroke="#254f6c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>

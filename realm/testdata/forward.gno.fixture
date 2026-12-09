@@ -1,0 +1,11 @@
+package hocku_accounting_forward
+
+import "gno.land/r/demo/hocku"
+
+func TakeIdle(cur realm, amount int64) {
+	hocku.TakeIdle(cross(cur), amount)
+}
+
+func SeedIdle(cur realm, amount int64) {
+	hocku.SeedIdle(cross(cur), amount)
+}

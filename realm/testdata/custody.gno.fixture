@@ -1,0 +1,62 @@
+package hocku
+
+import (
+	"chain"
+	"chain/runtime"
+	"strconv"
+)
+
+var operationCount int
+
+// These crossing functions are injected only into the temporary test node.
+func SeedIdle(cur realm, amount int64) {
+	runtime.AssertOriginCall()
+	requirePayment(cur, amount)
+	creditIdle(cur, directOwner(cur), amount)
+}
+
+func SeedGoal(cur realm, amount int64) {
+	runtime.AssertOriginCall()
+	requirePayment(cur, amount)
+	creditGoal(cur, directOwner(cur), amount)
+}
+
+func TakeIdle(cur realm, amount int64) {
+	withdrawCash(cur, idleLedger, amount)
+	operationCount++
+}
+
+func TakeGoal(cur realm, amount int64) {
+	withdrawCash(cur, goalLedger, amount)
+	operationCount++
+}
+
+func FailTransfer(cur realm) {
+	operationCount++
+	sendNative(cur, directOwner(cur), addAmount(nativeCash(cur), 1))
+}
+
+func FailLiability(cur realm) {
+	operationCount++
+	creditIdle(cur, directOwner(cur), addAmount(nativeCash(cur), 1))
+}
+
+func FailAfterTransfer(cur realm, amount int64) {
+	withdrawCash(cur, idleLedger, amount)
+	operationCount++
+	panic("injected_after_transfer")
+}
+
+func SetTestPosition(cur realm) {
+	positions[directOwner(cur)] = strategyPosition{
+		strategyID: "test", reference: "test-1", mode: "test", basis: 4_000_000, version: 1,
+	}
+}
+
+func Render(_ string) string {
+	return strconv.Itoa(operationCount) + "," + strconv.FormatInt(cashLiability, 10)
+}
+
+func TestCustodyAddress() address {
+	return chain.PackageAddress("gno.land/r/demo/hocku")
+}

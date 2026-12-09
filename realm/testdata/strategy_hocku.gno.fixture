@@ -1,0 +1,18 @@
+package hocku
+
+// These entry points exercise P07's internal redemption primitive. Public
+// withdrawal, earnings and exit commands are defined by P08, not this fixture.
+func TestRedeemReserve(cur realm, owner address, maximum, minimum int64, full bool) int64 {
+	received := redeemNative(cur, owner, maximum, minimum, full)
+	if full {
+		delete(positions, owner)
+	}
+	creditIdle(cur, owner, received)
+	return received
+}
+
+func TestStrategyReentry(cur realm) {
+	owner := directOwner(cur)
+	startStrategyOperation()
+	redeemNative(cur, owner, 0, 0, true)
+}
