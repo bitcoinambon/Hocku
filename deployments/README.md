@@ -69,3 +69,38 @@ review the simulated actual storage deposits before signing.
 Do not describe the accrual as external protocol yield. A loss scenario
 must name the fixture's unallocated balance as the destination of the
 written-down value.
+
+## Hocku Credit (internal invoice yield)
+
+`hocku-credit` is a separate, internal strategy. It advances the spendable
+share of an eligible invoice from a native-GNOT pool and recognizes the
+client's repayment discount as yield. It has no external protocol or fixture
+dependency.
+
+```sh
+python3 deployments/prepare_credit.py --revision <reviewed-commit> \
+  --deployer <public-onyx-address> --operator <junior-capital-operator> \
+  --output /tmp/hocku-credit
+```
+
+The output is one unsigned `hocku_credit` package and `addpkg.json`.
+The reviewed revision must already contain the credit pool. Tests and local
+fixtures are excluded. The default storage cap is 5 GNOT; review the actual
+deposit before signing.
+
+1. Deploy the package and verify `DeploymentIdentityJSON()` reports
+   `hocku-credit-v1`, `hocku-credit`, `ugnot`, the reviewed revision and the
+   intended operator.
+2. Fund a senior position with `DeployReserve` from an owner wallet. The
+   operator may add first-loss capital with `DepositJunior`; it receives no
+   yield and can withdraw only when no advances are outstanding.
+3. Create an invoice with an expiry and a reserve share, then call
+   `FinanceInvoice` as its payee. The client pays the full invoice with
+   `PayInvoice`; the spendable share goes to the pool and the reserve share
+   goes to the payee.
+4. Quote and sweep the realized discount, then exit through the existing
+   reserve flow. An expired financed invoice can be written off with
+   `MarkDefault`; junior capital absorbs the loss first.
+5. State the actual junior coverage and available liquidity. Do not
+   advertise an APY, a principal guarantee, or treat unrealized advances as
+   yield. A full exit cannot orphan outstanding advances.
