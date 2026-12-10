@@ -46,12 +46,23 @@ func ListInvoicesJSON(owner address, offset, limit int) string {
 	return "[" + strings.Join(values, ",") + "]"
 }
 
+func creditJSON(credit InvoiceCredit) string {
+	return `{"financed":` + strconv.FormatBool(credit.Financed) +
+		`,"advance":` + quoteInt(credit.Advance) +
+		`,"advanceBps":` + strconv.FormatInt(credit.AdvanceBps, 10) +
+		`,"financedHeight":` + quoteInt(credit.FinancedHeight) +
+		`,"defaultedHeight":` + quoteInt(credit.DefaultedHeight) + `}`
+}
+
 func invoiceJSON(entry InvoiceView) string {
 	payment := "null"
 	if entry.Status == invoicePaid {
 		payment = `{"height":` + quoteInt(entry.Payment.Height) +
 			`,"spendable":` + quoteInt(entry.Payment.Spendable) +
-			`,"reserve":` + quoteInt(entry.Payment.Reserve) + `}`
+			`,"reserve":` + quoteInt(entry.Payment.Reserve) +
+			`,"financed":` + strconv.FormatBool(entry.Payment.Financed) +
+			`,"advance":` + quoteInt(entry.Payment.Advance) +
+			`,"poolProceeds":` + quoteInt(entry.Payment.PoolProceeds) + `}`
 	}
 	// Persisted string fields are restricted to generated IDs, canonical
 	// addresses and the state constants; none contain user-provided text.
@@ -61,5 +72,6 @@ func invoiceJSON(entry InvoiceView) string {
 		`,"reserveBps":` + strconv.FormatInt(entry.ReserveBps, 10) +
 		`,"createdHeight":` + quoteInt(entry.CreatedHeight) +
 		`,"expiryHeight":` + quoteInt(entry.ExpiryHeight) +
-		`,"status":` + strconv.Quote(entry.Status) + `,"payment":` + payment + `}`
+		`,"status":` + strconv.Quote(entry.Status) + `,"payment":` + payment +
+		`,"credit":` + creditJSON(entry.Credit) + `}`
 }

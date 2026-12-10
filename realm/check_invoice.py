@@ -128,7 +128,9 @@ def check_invoice(key, home, rpc, chain, password):
     other_owner = create(signer="carol")
     assert len({id, duplicate_values, other_owner}) == 3
     open_view = invoice(id)
-    assert set(open_view) == {"id", "payee", "asset", "amount", "reserveBps", "createdHeight", "expiryHeight", "status", "payment"}
+    assert set(open_view) == {"id", "payee", "asset", "amount", "reserveBps", "createdHeight", "expiryHeight", "status", "payment", "credit"}
+    assert open_view["credit"] == {
+        "financed": False, "advance": "0", "advanceBps": 0, "financedHeight": "0", "defaultedHeight": "0"}
     assert (open_view["payee"], open_view["amount"], open_view["reserveBps"], open_view["status"]) == (
         owners["alice"], "100000000", 2000, "open")
     assert invoice("missing") is None
@@ -184,7 +186,8 @@ def check_invoice(key, home, rpc, chain, password):
     paid = invoice(id)
     assert all(paid[key] == open_view[key] for key in open_view if key not in {"status", "payment"})
     assert paid["status"] == "paid" and paid["payment"] == {
-        "height": str(paid_height), "spendable": "80000000", "reserve": "20000000"}
+        "height": str(paid_height), "spendable": "80000000", "reserve": "20000000",
+        "financed": False, "advance": "0", "poolProceeds": "0"}
     assert operation("bob", same_request) == str(paid_height) and operation("alice", same_request) is None
     assert operation("carol", same_request) != str(paid_height)
     block_results = rpc_result(f"block_results?height={paid_height}")

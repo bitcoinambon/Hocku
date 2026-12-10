@@ -73,6 +73,18 @@ func requireOwnedPosition(owner address, position strategyPosition) {
 	}
 }
 
+// Credit positions live entirely in this realm. Their reference is derived
+// from the owner, so there is no adapter callback to authenticate.
+func requireOwnedCreditPosition(owner address, position strategyPosition) {
+	if position.reference == "" {
+		panic("no_active_position")
+	}
+	if position.strategyID != creditStrategyID || position.mode != strategyModeCredit ||
+		position.reference != creditReference(owner) {
+		panic("strategy_position_mismatch")
+	}
+}
+
 func validPositionReference(reference string) bool {
 	return len(reference) > 0 && len(reference) <= 128 && strings.TrimSpace(reference) == reference
 }
@@ -81,6 +93,12 @@ func validPositionReference(reference string) bool {
 // no RPC price input. The adapter must quote conservatively after exit and
 // conversion costs in native ugnot, with unavailable distinct from zero.
 func quoteNet(owner address) int64 {
+	if deployedStrategyMode == strategyModeCredit {
+		requireCreditStrategy()
+		position := positions[owner]
+		requireOwnedCreditPosition(owner, position)
+		return creditNet(owner)
+	}
 	pinnedStrategy()
 	position := positions[owner]
 	requireOwnedPosition(owner, position)
@@ -111,6 +129,12 @@ func redeemNative(cur realm, owner address, maximum, minimum int64, full bool) i
 	}
 	startStrategyOperation()
 	defer finishStrategyOperation()
+	if deployedStrategyMode == strategyModeCredit {
+		requireCreditStrategy()
+		position := positions[owner]
+		requireOwnedCreditPosition(owner, position)
+		return creditRedeem(cur, owner, maximum, minimum, full)
+	}
 	pinnedStrategy()
 	position := positions[owner]
 	requireOwnedPosition(owner, position)

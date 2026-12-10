@@ -69,6 +69,23 @@ func DeployReserve(cur realm, amount, minimumOutput, deadlineHeight int64, reque
 
 	startStrategyOperation()
 	defer finishStrategyOperation()
+	if deployedStrategyMode == strategyModeCredit {
+		requireCreditStrategy()
+		reference := creditDeposit(cur, owner, amount, minimumOutput)
+		basis := creditNet(owner)
+		if basis == 0 {
+			panic("credit_deposit_too_small")
+		}
+		version := advancePositionVersion(owner)
+		positions[owner] = strategyPosition{
+			strategyID: deployedStrategyID, reference: reference, mode: deployedStrategyMode,
+			basis: basis, version: version,
+		}
+		recordOperation(owner, "DeployReserve", "reserve", requestID, height)
+		chain.Emit("ReserveDeployed", "owner", owner.String(), "asset", nativeDenom, "strategy_id", deployedStrategyID,
+			"position", reference, "basis", strconv.FormatInt(basis, 10), "version", strconv.FormatUint(version, 10))
+		return reference
+	}
 	adapter := pinnedStrategy()
 	before := nativeCash(cur)
 	sendNative(cur, adapter, amount)

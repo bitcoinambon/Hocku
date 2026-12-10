@@ -10,17 +10,32 @@ import (
 )
 
 const (
-	invoiceOpen     = "open"
-	invoicePaid     = "paid"
-	invoiceCanceled = "canceled"
-	invoiceExpired  = "expired"
-	maxInvoicePage  = 50
+	invoiceOpen      = "open"
+	invoicePaid      = "paid"
+	invoiceCanceled  = "canceled"
+	invoiceExpired   = "expired"
+	invoiceDefaulted = "defaulted"
+	maxInvoicePage   = 50
 )
 
 type PaymentReceipt struct {
-	Height    int64
-	Spendable int64
-	Reserve   int64
+	Height       int64
+	Spendable    int64
+	Reserve      int64
+	Financed     bool
+	Advance      int64
+	PoolProceeds int64
+}
+
+// InvoiceCredit is an additive financing record. A financed invoice still
+// belongs to its original payee; only its spendable repayment is redirected
+// to the credit pool.
+type InvoiceCredit struct {
+	Financed        bool
+	Advance         int64
+	AdvanceBps      int64
+	FinancedHeight  int64
+	DefaultedHeight int64
 }
 
 // InvoiceView contains only the fields intentionally shared by a payment link.
@@ -35,6 +50,7 @@ type InvoiceView struct {
 	ExpiryHeight  int64
 	Status        string
 	Payment       PaymentReceipt
+	Credit        InvoiceCredit
 }
 
 var invoices = make(map[string]InvoiceView)
@@ -75,6 +91,9 @@ func CancelInvoice(cur realm, id, requestID string) {
 	checkRequest(owner, requestID)
 	height := runtime.ChainHeight()
 	requireOpen(entry, height)
+	if entry.Credit.Financed {
+		panic("invoice_financed")
+	}
 	entry.Status = invoiceCanceled
 	invoices[id] = entry
 	recordOperation(owner, "CancelInvoice", id, requestID, height)
@@ -91,20 +110,78 @@ func PayInvoice(cur realm, id, requestID string) {
 	requirePayment(cur, entry.Amount)
 	reserve, spendable := splitAmount(entry.Amount, entry.ReserveBps)
 
-	// Only this message's attached money can fund the spendable transfer.
-	// Payment does not depend on a strategy, quote, operator, or position.
-	if spendable != 0 {
-		sender := banker.NewBanker(banker.BankerTypeOriginSend, cur)
-		sender.SendCoins(cur.Address(), entry.Payee, chain.Coins{{Denom: nativeDenom, Amount: spendable}})
+	walletSpendable := spendable
+	poolProceeds := int64(0)
+	advance := int64(0)
+	if entry.Credit.Financed {
+		// The client's attached money is already at the realm. The pool keeps
+		// the spendable share and releases the advance from receivables; the
+		// freelancer still receives the invoice's reserve share.
+		advance = entry.Credit.Advance
+		creditRepay(cur, entry, spendable)
+		creditIdle(cur, entry.Payee, reserve)
+		walletSpendable = 0
+		poolProceeds = spendable
+	} else {
+		// Only this message's attached money can fund the spendable transfer.
+		// Payment does not depend on a strategy, quote, operator, or position.
+		if spendable != 0 {
+			sender := banker.NewBanker(banker.BankerTypeOriginSend, cur)
+			sender.SendCoins(cur.Address(), entry.Payee, chain.Coins{{Denom: nativeDenom, Amount: spendable}})
+		}
+		creditIdle(cur, entry.Payee, reserve)
 	}
-	creditIdle(cur, entry.Payee, reserve)
 	entry.Status = invoicePaid
-	entry.Payment = PaymentReceipt{Height: height, Spendable: spendable, Reserve: reserve}
+	entry.Payment = PaymentReceipt{
+		Height: height, Spendable: walletSpendable, Reserve: reserve,
+		Financed: entry.Credit.Financed, Advance: advance, PoolProceeds: poolProceeds,
+	}
 	invoices[id] = entry
+	requireCreditSolvency(cur)
 	recordOperation(payer, "PayInvoice", id, requestID, height)
 	chain.Emit("InvoicePaid", "invoice_id", id, "payee", entry.Payee.String(), "asset", nativeDenom,
-		"amount", strconv.FormatInt(entry.Amount, 10), "spendable", strconv.FormatInt(spendable, 10),
-		"reserve", strconv.FormatInt(reserve, 10))
+		"amount", strconv.FormatInt(entry.Amount, 10), "spendable", strconv.FormatInt(walletSpendable, 10),
+		"reserve", strconv.FormatInt(reserve, 10), "financed", strconv.FormatBool(entry.Credit.Financed),
+		"advance", strconv.FormatInt(advance, 10), "pool_proceeds", strconv.FormatInt(poolProceeds, 10))
+}
+
+// FinanceInvoice advances the spendable share of an open invoice to its
+// payee. The invoice must have an expiry so the pool can recognize a default.
+func FinanceInvoice(cur realm, id string, advanceBps int64, requestID string) int64 {
+	owner := directOwner(cur)
+	requireNoAttachedFunds()
+	checkRequest(owner, requestID)
+	entry := requireInvoice(id)
+	if entry.Payee != owner {
+		panic("unauthorized")
+	}
+	height := runtime.ChainHeight()
+	requireOpen(entry, height)
+	updated, advance := creditFinanceInvoice(cur, entry, advanceBps)
+	invoices[id] = updated
+	requireCreditSolvency(cur)
+	recordOperation(owner, "FinanceInvoice", id, requestID, height)
+	chain.Emit("InvoiceFinanced", "invoice_id", id, "payee", owner.String(), "asset", nativeDenom,
+		"advance", strconv.FormatInt(advance, 10), "advance_bps", strconv.FormatInt(advanceBps, 10))
+	return advance
+}
+
+// MarkDefault recognizes an expired financed invoice. The caller pays gas;
+// the pool state change is factual and does not grant operator authority.
+func MarkDefault(cur realm, id, requestID string) int64 {
+	caller := directOwner(cur)
+	requireNoAttachedFunds()
+	checkRequest(caller, requestID)
+	entry := requireInvoice(id)
+	height := runtime.ChainHeight()
+	updated, absorbed := creditMarkDefault(cur, entry)
+	invoices[id] = updated
+	requireCreditSolvency(cur)
+	recordOperation(caller, "MarkDefault", id, requestID, height)
+	chain.Emit("InvoiceDefaulted", "invoice_id", id, "payee", entry.Payee.String(), "asset", nativeDenom,
+		"advance", strconv.FormatInt(entry.Credit.Advance, 10),
+		"junior_absorbed", strconv.FormatInt(absorbed, 10))
+	return absorbed
 }
 
 // GetInvoice returns a value copy and derives expiry without writing state.
