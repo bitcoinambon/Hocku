@@ -9,7 +9,8 @@ export interface Deployment {
   readonly realmAddress: string;
   readonly asset: "ugnot";
   readonly strategyId: string;
-  readonly strategyMode: "external" | "simulation" | "unconfigured";
+  readonly strategyMode: "external" | "simulation" | "hocku-credit" | "unconfigured";
+  readonly creditOperator?: string;
   readonly revision: string;
   readonly explorerTxTemplate: string;
 }

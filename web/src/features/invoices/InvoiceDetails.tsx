@@ -1,18 +1,27 @@
 import { useEffect, useId, useState } from "react";
 import { Badge, Button } from "../../components/ui";
-import { formatGnot, type InvoiceView } from "../../chain/rpc";
+import { formatGnot, type InvoiceCredit, type InvoiceView } from "../../chain/rpc";
 import { formatRate, splitInvoice } from "./amounts";
 
 export function InvoiceStatus({ status }: { status: InvoiceView["status"] }) {
-  const labels = { open: "Open", paid: "Paid", canceled: "Canceled", expired: "Expired" };
-  return <Badge tone={status === "paid" ? "positive" : status === "expired" ? "warning" : "neutral"}>{labels[status]}</Badge>;
+  const labels = { open: "Open", paid: "Paid", canceled: "Canceled", expired: "Expired", defaulted: "Defaulted" };
+  return <Badge tone={status === "paid" ? "positive" : status === "defaulted" ? "negative"
+    : status === "expired" ? "warning" : "neutral"}>{labels[status]}</Badge>;
 }
 
-export function InvoiceSplit({ amount, bps }: { amount: string; bps: number }) {
+export function CreditBadge({ credit }: { credit?: InvoiceCredit }) {
+  return credit?.financed ? <Badge tone="positive">Hocku Credit</Badge> : null;
+}
+
+export function InvoiceSplit({ amount, bps, credit }: { amount: string; bps: number; credit?: InvoiceCredit }) {
   const split = splitInvoice(amount, bps);
+  const financed = credit?.financed === true;
   return <dl className="detail-list">
-    <div><dt>To freelancer wallet</dt><dd>{formatGnot(split.spendable)}</dd></div>
-    <div><dt>To reserve ({formatRate(bps)})</dt><dd>{formatGnot(split.reserve)}</dd></div>
+    <div><dt>{financed ? "Advance paid earlier" : "To freelancer wallet"}</dt>
+      <dd>{financed && credit ? formatGnot(credit.advance) : formatGnot(split.spendable)}</dd></div>
+    <div><dt>{financed ? "To credit pool on payment" : `To reserve (${formatRate(bps)})`}</dt>
+      <dd>{financed ? formatGnot(split.spendable) : formatGnot(split.reserve)}</dd></div>
+    {financed && <div><dt>Reserve released to freelancer</dt><dd>{formatGnot(split.reserve)}</dd></div>}
   </dl>;
 }
 

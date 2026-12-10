@@ -8,7 +8,7 @@ import { ActionLink, Button, Card } from "../../components/ui";
 import { PageHeading } from "../../routes/PageHeading";
 import { usePayment } from "../../routes/usePayment";
 import { StrategyMode } from "../reserve/BalanceCards";
-import { InvoiceSplit, InvoiceStatus, receiptPath, ShareLink } from "./InvoiceDetails";
+import { CreditBadge, InvoiceSplit, InvoiceStatus, receiptPath, ShareLink } from "./InvoiceDetails";
 import { invoiceRpc } from "./useInvoiceWrite";
 
 export function Payment() {
@@ -19,12 +19,14 @@ export function Payment() {
     <PageHeading title="Pay invoice" description="Review the invoice before sending test funds." />
     <Card title={invoice ? formatGnot(invoice.amount) : "Invoice status"}>
       {invoice ? <>
-        <InvoiceStatus status={invoice.status} />
+        <div className="actions"><InvoiceStatus status={invoice.status} /><CreditBadge credit={invoice.credit} /></div>
         <dl className="detail-list invoice-details">
           <div><dt>Payee</dt><dd>{invoice.payee}</dd></div>
           <div><dt>Network</dt><dd>Onyx testnet</dd></div>
         </dl>
-        <InvoiceSplit amount={invoice.amount} bps={invoice.reserveBps} />
+        <InvoiceSplit amount={invoice.amount} bps={invoice.reserveBps} credit={invoice.credit} />
+        {invoice.credit?.financed && <p className="fine-print">The freelancer received an advance from the Hocku Credit pool.
+          This payment repays the pool; the reserve share is released to the freelancer.</p>}
       </> : <p role="status">{payment.view.status === "checking" ? "Checking invoice…" :
         payment.view.status === "missing" ? "Invoice not found." : "This page cannot verify the invoice yet."}</p>}
       <p>Payment details are public on Onyx.</p>
@@ -69,16 +71,26 @@ function ReceiptDetails({ deploymentKey, id }: { deploymentKey?: string; id?: st
     <PageHeading title="Payment receipt" description="Receipts appear after the payment is confirmed." />
     <Card title={payment && invoice ? formatGnot(invoice.amount) : "Receipt status"}>
       {payment && invoice && verified && deployment ? <>
-        <TransactionStatus status="confirmed" />
-        {deployment.strategyMode === "simulation" && <StrategyMode deployment={deployment} />}
+        <div className="actions"><TransactionStatus status="confirmed" />
+          <CreditBadge credit={invoice.credit} /></div>
+        {(deployment.strategyMode === "simulation" || deployment.strategyMode === "hocku-credit") &&
+          <StrategyMode deployment={deployment} />}
         <dl className="detail-list invoice-details">
           <div><dt>Invoice ID</dt><dd>{invoice.id}</dd></div>
           <div><dt>Payee</dt><dd>{invoice.payee}</dd></div>
-          <div><dt>To freelancer wallet</dt><dd>{formatGnot(payment.spendable)}</dd></div>
-          <div><dt>To reserve</dt><dd>{formatGnot(payment.reserve)}</dd></div>
+          {payment.financed ? <>
+            <div><dt>Advance paid earlier</dt><dd>{formatGnot(payment.advance)}</dd></div>
+            <div><dt>Pool proceeds on repayment</dt><dd>{formatGnot(payment.poolProceeds)}</dd></div>
+            <div><dt>Reserve released to freelancer</dt><dd>{formatGnot(payment.reserve)}</dd></div>
+          </> : <>
+            <div><dt>To freelancer wallet</dt><dd>{formatGnot(payment.spendable)}</dd></div>
+            <div><dt>To reserve</dt><dd>{formatGnot(payment.reserve)}</dd></div>
+          </>}
           <div><dt>Network</dt><dd>Onyx testnet</dd></div>
           <div><dt>Transaction hash</dt><dd>{verified.hash}</dd></div>
         </dl>
+        {payment.financed && <p className="fine-print">The client repaid the Hocku Credit pool. The freelancer received
+          the advance earlier; the reserve share was released on payment.</p>}
         {state.explorer && <a className="button button--tertiary" href={state.explorer}
           target="_blank" rel="noopener noreferrer">View in explorer</a>}
         <ShareLink path={receiptPath(deployment.key, invoice)} title="Receipt link" />

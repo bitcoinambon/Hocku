@@ -9,7 +9,7 @@ import { useWallet } from "../../wallet/context";
 import { WalletWelcome } from "../../components/WalletWelcome";
 import { PageHeading } from "../../routes/PageHeading";
 import { formatRate, parseInvoice } from "./amounts";
-import { InvoiceSplit, InvoiceStatus, paymentPath, receiptPath, ShareLink } from "./InvoiceDetails";
+import { CreditBadge, InvoiceSplit, InvoiceStatus, paymentPath, receiptPath, ShareLink } from "./InvoiceDetails";
 import { invoiceRpc, useInvoiceWrite } from "./useInvoiceWrite";
 
 const PAGE = 10;
@@ -20,13 +20,14 @@ function InvoiceRow({ invoice, deployment, refresh }: { invoice: InvoiceView; de
   const attempt = cancellation.current?.attempt;
   return <li className="invoice-row">
     <div><strong>{formatGnot(invoice.amount)}</strong><p className="fine-print">{formatRate(invoice.reserveBps)} to reserve</p></div>
-    <InvoiceStatus status={invoice.status} />
+    <div className="actions"><InvoiceStatus status={invoice.status} /><CreditBadge credit={invoice.credit} /></div>
     <div className="actions">
       <Link className="button button--tertiary" to={invoice.status === "paid" ? receiptPath(deployment.key, invoice) : paymentPath(deployment.key, invoice)}>
         {invoice.status === "paid" ? "View receipt" : "Open payment link"}
       </Link>
-      {invoice.status === "open" && !review && <Button variant="secondary" disabled={!cancellation.canSubmit}
-        onClick={() => setReview(true)}>Cancel invoice</Button>}
+      {invoice.status === "open" && !invoice.credit?.financed && !review &&
+        <Button variant="secondary" disabled={!cancellation.canSubmit}
+          onClick={() => setReview(true)}>Cancel invoice</Button>}
     </div>
     {review && invoice.status === "open" && <div className="invoice-row-feedback stack">
       <p>This closes the payment link. Continue?</p>
@@ -36,7 +37,8 @@ function InvoiceRow({ invoice, deployment, refresh }: { invoice: InvoiceView; de
           setReview(false);
           await cancellation.submit([invoice.id], async () => {
             const latest = await invoiceRpc.readInvoice(deployment, invoice.id);
-            if (!latest || latest.status !== "open" || latest.payee !== cancellation.owner) {
+            if (!latest || latest.status !== "open" || latest.payee !== cancellation.owner ||
+                latest.credit?.financed) {
               throw new Error("The invoice is no longer open.");
             }
           });
@@ -172,7 +174,8 @@ export function NewInvoice() {
         </>}
       </Card>
       <Card title="Split preview">
-        {verified?.invoice ? <InvoiceSplit amount={verified.invoice.amount} bps={verified.invoice.reserveBps} />
+        {verified?.invoice ? <InvoiceSplit amount={verified.invoice.amount} bps={verified.invoice.reserveBps}
+          credit={verified.invoice.credit} />
           : normalized.value ? <InvoiceSplit amount={normalized.value.amount} bps={normalized.value.bps} />
           : <p>Enter an amount and reserve percentage to see the split.</p>}
       </Card>
