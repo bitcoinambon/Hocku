@@ -15,6 +15,7 @@ const (
 const (
 	strategyModeExternal   = "external"
 	strategyModeSimulation = "simulation"
+	strategyModeCredit     = "hocku-credit"
 )
 
 type adapterBinding struct {

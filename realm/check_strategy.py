@@ -30,8 +30,8 @@ def prepare_configured(workspace, fixtures):
     strategy.write_text(strategy.read_text().replace('deployedAdapterPath     = ""', f'deployedAdapterPath     = "{ADAPTER}"')
                         .replace('deployedAdapterRevision = ""', 'deployedAdapterRevision = "test-v1"'))
     identity = package / "invoice_read.gno"
-    identity.write_text(identity.read_text().replace('deployedStrategyID   = "unconfigured"', 'deployedStrategyID   = "local-strategy-test"')
-                        .replace('deployedStrategyMode = "unconfigured"', 'deployedStrategyMode = "external"'))
+    identity.write_text(identity.read_text().replace('deployedStrategyID     = "unconfigured"', 'deployedStrategyID   = "local-strategy-test"')
+                        .replace('deployedStrategyMode   = "unconfigured"', 'deployedStrategyMode = "external"'))
     shutil.copyfile(fixtures / "strategy_bridge.gno.fixture", package / "strategy_bridge.gno")
     shutil.copyfile(fixtures / "strategy_hocku.gno.fixture", package / "strategy_test_entrypoints.gno")
     adapter = workspace / "strategy_adapter"

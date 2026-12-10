@@ -9,17 +9,19 @@ import (
 // These build values describe the local package. P11 supplies the approved
 // release path, revision, and strategy binding before pinning any manifest.
 const (
-	deployedPackage      = "gno.land/r/demo/hocku"
-	deployedRevision     = "local-development"
-	deployedStrategyID   = "unconfigured"
-	deployedStrategyMode = "unconfigured"
+	deployedPackage        = "gno.land/r/demo/hocku"
+	deployedRevision       = "local-development"
+	deployedStrategyID     = "unconfigured"
+	deployedStrategyMode   = "unconfigured"
+	deployedCreditOperator = ""
 )
 
 func DeploymentIdentityJSON() string {
 	return `{"address":` + strconv.Quote(chain.PackageAddress(deployedPackage).String()) +
 		`,"revision":` + strconv.Quote(deployedRevision) +
 		`,"asset":"ugnot","strategyId":` + strconv.Quote(deployedStrategyID) +
-		`,"strategyMode":` + strconv.Quote(deployedStrategyMode) + `}`
+		`,"strategyMode":` + strconv.Quote(deployedStrategyMode) +
+		`,"creditOperator":` + strconv.Quote(deployedCreditOperator) + `}`
 }
 
 func quoteInt(value int64) string {

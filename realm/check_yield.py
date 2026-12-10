@@ -28,8 +28,8 @@ def configure(workspace, addresses):
     identity = package / "invoice_read.gno"
     identity.write_text(
         identity.read_text()
-        .replace('deployedStrategyID   = "unconfigured"', f'deployedStrategyID   = "{STRATEGY_ID}"')
-        .replace('deployedStrategyMode = "unconfigured"', 'deployedStrategyMode = "simulation"')
+        .replace('deployedStrategyID     = "unconfigured"', f'deployedStrategyID   = "{STRATEGY_ID}"')
+        .replace('deployedStrategyMode   = "unconfigured"', 'deployedStrategyMode = "simulation"')
     )
     shutil.copyfile(realm / "testdata/simulation_bridge.gno.fixture", package / "strategy_bridge.gno")
 

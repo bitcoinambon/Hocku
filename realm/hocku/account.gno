@@ -48,7 +48,7 @@ func replaceAccount(cur realm, owner address, next account) {
 	previousCash := addAmount(previous.idleReserve, previous.goalBalance)
 	nextCash := addAmount(next.idleReserve, next.goalBalance)
 	liability := addAmount(subtractAmount(cashLiability, previousCash, "invalid_cash_liability"), nextCash)
-	if liability > nativeCash(cur) {
+	if addAmount(liability, creditPool.cash) > nativeCash(cur) {
 		panic("insolvent_cash_ledger")
 	}
 	accounts[owner] = next
@@ -92,7 +92,5 @@ func withdrawCash(cur realm, ledger string, amount int64) {
 	}
 	replaceAccount(cur, owner, next)
 	sendNative(cur, owner, amount)
-	if cashLiability > nativeCash(cur) {
-		panic("insolvent_cash_ledger")
-	}
+	requireCreditSolvency(cur)
 }

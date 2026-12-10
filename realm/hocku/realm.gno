@@ -29,6 +29,20 @@ func requireNoAttachedFunds() {
 	}
 }
 
+// requireAttachedNative accepts exactly one positive native coin and returns
+// its amount. Payable entry points use it for operator capital, never for a
+// caller-supplied payout amount.
+func requireAttachedNative() int64 {
+	coins := unsafe.OriginSend()
+	if len(coins) != 1 {
+		panic("invalid_coin_count")
+	}
+	if coins[0].Denom != nativeDenom {
+		panic("wrong_denomination")
+	}
+	return positiveAmount(coins[0].Amount)
+}
+
 func nativeCash(cur realm) int64 {
 	return banker.NewReadonlyBanker().GetCoin(cur.Address(), nativeDenom)
 }
