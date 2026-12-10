@@ -29,7 +29,18 @@ const deployments: readonly Deployment[] = import.meta.env?.DEV && (import.meta.
   strategyMode: reserveTest ? "external" : "unconfigured",
   revision: "local-development",
   explorerTxTemplate: "https://explorer.example/tx/{hash}",
-}] : [];
+}] : [{
+  key: "onyx",
+  chainId: ONYX_CHAIN,
+  rpcUrl: ONYX_RPC,
+  realmPath: "gno.land/r/g1ephear6dy5qel6pvse67fv25tnvxfv390su0zj/hocku",
+  realmAddress: "g1wxgkxkmn7dwevcmt3ms4ns2q3ymr5mhzrdmse7",
+  asset: "ugnot",
+  strategyId: "unconfigured",
+  strategyMode: "unconfigured",
+  revision: "c0aacd7d0f30c8fa57c8b284b7ddb924d38a24b6",
+  explorerTxTemplate: "https://gnoscan.io/transactions/details?chainId=onyx-1&txhash={hash}",
+}];
 
 export function resolveDeployment(key: string | undefined): Deployment | undefined {
   return deployments.find((entry) => entry.key === key);

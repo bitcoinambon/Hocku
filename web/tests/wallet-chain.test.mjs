@@ -46,7 +46,8 @@ function mockRpc({ chain = ONYX_CHAIN, address = bob, currentInvoice = invoice }
 }
 
 test("untrusted route keys cannot select a deployment and reads verify chain and realm independently of a wallet", async () => {
-  for (const key of ["onyx", "__proto__", deployment.realmPath, "https://attacker.example"]) assert.equal(resolveDeployment(key), undefined);
+  for (const key of ["onyx-1", "__proto__", deployment.realmPath, "https://attacker.example"]) assert.equal(resolveDeployment(key), undefined);
+  assert.equal(resolveDeployment("onyx")?.strategyMode, "unconfigured");
   assert.deepEqual(await mockRpc().readInvoice(deployment, invoice.id), invoice);
   await assert.rejects(mockRpc({ chain: "gnoland-1" }).readInvoice(deployment, invoice.id), /unexpected network/);
   await assert.rejects(mockRpc({ address: alice }).readInvoice(deployment, invoice.id), /manifest/);
