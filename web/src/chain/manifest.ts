@@ -40,6 +40,17 @@ const deployments: readonly Deployment[] = import.meta.env?.DEV && (import.meta.
   strategyMode: "unconfigured",
   revision: "c0aacd7d0f30c8fa57c8b284b7ddb924d38a24b6",
   explorerTxTemplate: "https://gnoscan.io/transactions/details?chainId=onyx-1&txhash={hash}",
+}, {
+  key: "onyx-sim",
+  chainId: ONYX_CHAIN,
+  rpcUrl: ONYX_RPC,
+  realmPath: "gno.land/r/g1ephear6dy5qel6pvse67fv25tnvxfv390su0zj/hocku_sim",
+  realmAddress: "g10xt5hm6pe8x5fxv9s8p0l6pr0jakt9xe7p9j63",
+  asset: "ugnot",
+  strategyId: "onyx-fixture-v1",
+  strategyMode: "simulation",
+  revision: "575a2e370f1ea6709913ff2f82f972abeb2ce5aa",
+  explorerTxTemplate: "https://gnoscan.io/transactions/details?chainId=onyx-1&txhash={hash}",
 }];
 
 export function resolveDeployment(key: string | undefined): Deployment | undefined {
