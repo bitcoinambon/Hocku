@@ -12,6 +12,11 @@ const (
 	deployedAdapterRevision = ""
 )
 
+const (
+	strategyModeExternal   = "external"
+	strategyModeSimulation = "simulation"
+)
+
 type adapterBinding struct {
 	id       string
 	path     string
@@ -45,7 +50,8 @@ func finishStrategyOperation() {
 }
 
 func pinnedStrategy() address {
-	if deployedStrategyMode != "external" || deployedAdapterPath == "" || deployedAdapterRevision == "" {
+	if (deployedStrategyMode != strategyModeExternal && deployedStrategyMode != strategyModeSimulation) ||
+		deployedAdapterPath == "" || deployedAdapterRevision == "" {
 		panic("strategy_unavailable")
 	}
 	binding := adapterIdentity()

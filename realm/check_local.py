@@ -126,7 +126,7 @@ def check_custody(key, home, rpc, chain, password):
     print("PASS: exact funds, owner isolation, committed rollback, solvency and owner payouts")
 
 
-def run_local(check, description, *, prepare=None, signers=("alice", "bob"), port=29658):
+def run_local(check, description, *, prepare=None, configure=None, signers=("alice", "bob"), port=29658):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--gnokey", required=True)
     parser.add_argument("--gnodev", required=True)
@@ -155,6 +155,14 @@ def run_local(check, description, *, prepare=None, signers=("alice", "bob"), por
             subprocess.run([
                 key, "add", "-home", str(home), "-nobackup", "-insecure-password-stdin", signer,
             ], input=password * 2, text=True, capture_output=True, check=True, timeout=10)
+        if configure:
+            listing = subprocess.check_output([key, "list", "-home", str(home)], text=True)
+            addresses = {}
+            for signer in signers:
+                match = re.search(rf"\b{signer}\b[^\n]*\b(g1[a-z0-9]{{38}})\b", listing)
+                assert match, listing
+                addresses[signer] = match[1]
+            configure(workspace, addresses)
         node = subprocess.Popen([
             str(Path(args.gnodev).resolve()), "local", "-root", gno_root, "-home", str(home),
             "-node-rpc-listener", f"127.0.0.1:{args.port}", "-no-examples", "-no-web",
