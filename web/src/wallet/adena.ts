@@ -26,7 +26,13 @@ declare global {
 export interface WalletIdentity { address: string; chainId: string; rpcUrl: string }
 
 export function onOnyx(identity: WalletIdentity): boolean {
-  return identity.chainId === ONYX_CHAIN && identity.rpcUrl.replace(/\/$/, "") === ONYX_RPC;
+  if (identity.chainId !== ONYX_CHAIN) return false;
+  try {
+    // URL canonicalizes the default HTTPS port Adena may include.
+    return new URL(identity.rpcUrl).href === new URL(ONYX_RPC).href;
+  } catch {
+    return false;
+  }
 }
 
 export async function readWallet(wallet: Adena): Promise<WalletIdentity | undefined> {

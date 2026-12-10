@@ -68,6 +68,9 @@ test("Adena reconnects and signs only for the current account on the pinned netw
   await connectWallet(extension);
   assert.deepEqual(await readWallet(extension), identity);
   const intent = { ...call, method: action.method, memo: "hocku:test" };
+  const officialWithPort = wallet({ ...identity, rpcUrl: `${ONYX_RPC}:443/` });
+  await (await prepareCall(officialWithPort, identity, deployment, intent, () => true))();
+  assert.equal(officialWithPort.requests.length, 1);
   for (const changed of [{ ...identity, address: bob }, { ...identity, chainId: "gnoland-1" }, { ...identity, rpcUrl: "https://other.example" }]) {
     const other = wallet(changed);
     await assert.rejects(prepareCall(other, identity, deployment, intent, () => true), /changed/);

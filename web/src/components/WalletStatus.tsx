@@ -8,7 +8,7 @@ export function WalletStatus() {
   const wrongNetwork = state.status === "wrong-network";
   const hint = state.status === "missing" ? "Adena is not installed."
     : state.status === "error" ? state.message
-    : wrongNetwork ? "Switch to Onyx testnet in Adena." : "";
+    : wrongNetwork ? "Switch to Onyx testnet in Adena (onyx-1, rpc.onyx.testnets.gno.land)." : "";
 
   return <div className="wallet-status">
     <span role="status" className="wallet-feedback">
