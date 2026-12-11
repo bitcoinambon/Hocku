@@ -25,7 +25,7 @@ Simulation-mode deployment; both are testnet-only. An `onyx-credit` entry is
 added only after a confirmed credit deployment. `npm test` uses Node 22
 and runs reproducible wallet and RPC doubles; it does not broadcast.
 
-UI primitives live in `src/components/ui.tsx`. Styling pulls from `src/styles/tokens.css` and the [design specification](../docs/PRD/DESIGN.md). Inter Variable is bundled with its OFL license supplied by the pinned package. Inter 900 is the temporary display fallback because no licensed Wise Sans asset was supplied. The negative badge uses the prose specification's white text for contrast.
+UI primitives live in `src/components/ui.tsx`. Styling pulls from `src/styles/tokens.css` and the [design specification](../docs/PRD/DESIGN.md). Geist Variable and Geist Mono are bundled with their OFL licenses supplied by the pinned packages. Amounts use Geist Mono with tabular figures; display and body copy use Geist Variable. The Hocku, Hocku Credit, and GNOT marks ship from `public/`; original artwork stays local in the ignored `brand/source/` directory.
 
 ## Wallet and realm interfaces
 
