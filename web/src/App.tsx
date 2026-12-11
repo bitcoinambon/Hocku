@@ -81,6 +81,14 @@ function Shell({ owner = false }: { owner?: boolean }) {
         </div>
       </header>
       <div className={owner ? "workspace-layout" : undefined}>
+        {owner && <div className="workspace-decor" aria-hidden="true">
+          <img src={`${import.meta.env.BASE_URL}gnot-logo.webp`} width="76" height="76" alt="" />
+          <img src={`${import.meta.env.BASE_URL}hocku-spark.svg`} width="36" height="36" alt="" />
+          <img src={`${import.meta.env.BASE_URL}hocku-credit-logo.webp`} width="68" height="68" alt="" />
+          <svg viewBox="0 0 64 64" width="58" height="58"><use href={`${import.meta.env.BASE_URL}hocku-decor.svg#heart`} /></svg>
+          <svg viewBox="0 0 64 64" width="64" height="64"><use href={`${import.meta.env.BASE_URL}hocku-decor.svg#land`} /></svg>
+          <img src={`${import.meta.env.BASE_URL}hocku-spark.svg`} width="40" height="40" alt="" />
+        </div>}
         {owner && <aside className="workspace-sidebar"><WorkspaceLinks /></aside>}
         <main className="container content" id="main-content" ref={content} tabIndex={-1}>
           <Outlet />

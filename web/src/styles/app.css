@@ -18,7 +18,38 @@ button, input, a { -webkit-tap-highlight-color: transparent; }
 .wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); font: var(--display-xs); font-weight: 750; text-decoration: none; }
 .site-header { border-block-end: 1px solid #e9dfcf; }
 .workspace-header .wallet-status { margin-inline-start: auto; }
-.workspace-layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-block-size: calc(100vh - 69px); }
+.workspace-layout {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-block-size: calc(100vh - 69px);
+  background: linear-gradient(160deg, #f9f5e7, #fcfbf8 70%);
+}
+.workspace-decor { display: none; }
+@media (min-width: 1024px) {
+  .workspace-decor {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: min(100%, 900px);
+    z-index: -1;
+    display: block;
+    overflow: clip;
+    pointer-events: none;
+    opacity: .26;
+  }
+  .workspace-decor > * {
+    position: absolute;
+    filter: drop-shadow(0 5px 7px #6a461f30);
+    animation: hocku-drift 8s ease-in-out infinite alternate;
+  }
+  .workspace-decor > :nth-child(1) { left: 6%; top: 40%; rotate: -12deg; }
+  .workspace-decor > :nth-child(2) { left: 18%; top: 56%; animation-delay: -2s; }
+  .workspace-decor > :nth-child(3) { left: 12%; bottom: 12%; rotate: 12deg; animation-delay: -4s; }
+  .workspace-decor > :nth-child(4) { right: 11%; top: 14%; rotate: 12deg; animation-delay: -3s; }
+  .workspace-decor > :nth-child(5) { right: 6%; top: 52%; rotate: -12deg; animation-delay: -5s; }
+  .workspace-decor > :nth-child(6) { right: 14%; bottom: 13%; animation-delay: -6s; }
+}
 .workspace-sidebar { position: sticky; top: 85px; align-self: start; margin: 16px 0 16px 16px; padding: 12px; background: var(--canvas); border: 1px solid #e9dfcf; border-radius: 16px; box-shadow: 0 8px 28px #38291d0d; }
 .workspace-sidebar nav, .workspace-drawer nav, .workspace-nav-group { display: grid; margin: 0; gap: 4px; }
 .workspace-nav-group p { padding: 12px 12px 2px; font: var(--body-sm); color: var(--mute); }
@@ -68,7 +99,9 @@ button, input, a { -webkit-tap-highlight-color: transparent; }
 .decor-5 { top: 43%; right: 4%; --decor-size: 46px; --decor-angle: -8deg; animation-delay: -3s; }
 .decor-credit { bottom: 12%; right: 6%; --decor-size: 84px; --decor-angle: 6deg; animation-delay: -2.4s; border-radius: 50%; }
 @keyframes hocku-drift { from { translate: 0 -7px; } to { translate: 0 7px; } }
-@media (prefers-reduced-motion: reduce) { .landing-decor-piece { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .landing-decor-piece, .workspace-decor > * { animation: none; }
+}
 .landing-intro h1 { font: 650 clamp(36px, 4vw, 48px)/1.08 var(--font-body); letter-spacing: -.04em; }
 .landing-intro > p { margin-block-start: 16px; font-size: 18px; line-height: 1.55; }
 .landing-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 32px; }
