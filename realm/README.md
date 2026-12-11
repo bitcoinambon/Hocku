@@ -2,7 +2,8 @@
 
 The realm implements owner-scoped accounting (P03) and invoice lifecycle
 and settlement (P05) in `hocku/`. The module path `gno.land/r/demo/hocku`
-is for local development. No package has been deployed to Onyx by these plans.
+is for local development. Verified Onyx deployments are pinned in
+`web/src/chain/manifest.ts` and listed in the root README.
 
 ## Contract boundary
 

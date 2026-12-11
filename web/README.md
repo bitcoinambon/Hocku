@@ -19,8 +19,10 @@ The dev server and preview serve direct application URLs. A production static ho
 | `/receipt/:deployment/:invoiceId` | Public confirmed receipt |
 | `/components` | Development-only component gallery |
 
-An unverified payment link cannot request a signature. There are no production
-deployment entries until the Hocku realm is released. `npm test` uses Node 22
+An unverified payment link cannot request a signature. The checked-in
+allowlist contains the verified Onyx invoice deployment and the separate
+Simulation-mode deployment; both are testnet-only. An `onyx-credit` entry is
+added only after a confirmed credit deployment. `npm test` uses Node 22
 and runs reproducible wallet and RPC doubles; it does not broadcast.
 
 UI primitives live in `src/components/ui.tsx`. Styling pulls from `src/styles/tokens.css` and the [design specification](../docs/PRD/DESIGN.md). Inter Variable is bundled with its OFL license supplied by the pinned package. Inter 900 is the temporary display fallback because no licensed Wise Sans asset was supplied. The negative badge uses the prose specification's white text for contrast.
@@ -39,10 +41,13 @@ UI primitives live in `src/components/ui.tsx`. Styling pulls from `src/styles/to
   A repeated withdrawal should use a new operation-specific resource ID
   (such as a position version), distinct from the previous completed action.
 - `DeploymentIdentityJSON()` must return a JSON string with `address`,
-  `revision`, `asset`, `strategyId` and `strategyMode`. `GetInvoiceJSON(id)`
-  returns a JSON string containing `id`, `payee`, `asset`, `amount` (an
-  integer ugnot string), `reserveBps`, and `status`, or JSON `null`. P05
-  ships both projections locally; P11 must pin the actual deployment.
+  `revision`, `asset`, `strategyId`, `strategyMode` and, for credit
+  deployments, `creditOperator`. `GetInvoiceJSON(id)` returns a JSON string
+  containing `id`, `payee`, `asset`, `amount` (an integer ugnot string),
+  `reserveBps`, `status` and `credit`, or JSON `null`. Paid receipts also
+  carry `financed`, `advance` and `poolProceeds`. `GetCreditPoolJSON()`
+  returns the pool view. P13 verifies the credit projections; P11 pinned the
+  invoice-only deployment.
 - The payment transport calls `PayInvoice(id, requestID)` with the exact
   attached ugnot and puts the same request ID in the tx memo. The realm must
   bind the request ID to the runtime signer and resource, emit
