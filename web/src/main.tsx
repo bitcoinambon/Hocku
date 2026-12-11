@@ -1,4 +1,5 @@
-import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import { StrictMode } from "react";

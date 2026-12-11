@@ -12,7 +12,10 @@ export function StrategyMode({ deployment }: { deployment?: Deployment }) {
   }
   if (deployment?.strategyMode === "hocku-credit") {
     return <div className="strategy-mode">
-      <Badge tone="positive">Hocku Credit</Badge>
+      <span className="product-badge">
+        <img src={`${import.meta.env.BASE_URL}hocku-credit-logo.webp`} alt="" width="20" height="20" />
+        <Badge tone="positive">Hocku Credit</Badge>
+      </span>
       <p className="fine-print">Internal invoice pool. Yield is recognized only when clients repay; no APY or principal guarantee.</p>
     </div>;
   }
@@ -24,7 +27,10 @@ export function StrategyMode({ deployment }: { deployment?: Deployment }) {
 function CreditPoolSummary({ pool }: { pool: CreditPool }) {
   const outstanding = pool.receivables !== "0";
   return <div className="credit-pool">
-    <h3>Hocku Credit pool</h3>
+    <div className="credit-pool-head">
+      <img className="credit-pool-mark" src={`${import.meta.env.BASE_URL}hocku-credit-logo.webp`} alt="" width="36" height="36" />
+      <h3>Hocku Credit pool</h3>
+    </div>
     <dl className="balances">
       <div><dt>Senior assets</dt><dd>{formatGnot(pool.seniorAssets)}</dd></div>
       <div><dt>Receivables at cost</dt><dd>{formatGnot(pool.receivables)}</dd></div>
@@ -53,7 +59,10 @@ export function BalanceCards({ snapshot, deployment, busy, message, refresh }: {
   ] as const;
   return <section className="summary" aria-labelledby="summary-title">
     <div className="reserve-summary-head">
-      <h2 id="summary-title">Funds overview</h2>
+      <div className="summary-title">
+        <h2 id="summary-title">Funds overview</h2>
+        <span className="token-chip"><img src={`${import.meta.env.BASE_URL}gnot-logo.webp`} alt="" width="16" height="16" />GNOT</span>
+      </div>
       <StrategyMode deployment={deployment} />
     </div>
     <dl className="balances" aria-busy={busy}>

@@ -24,8 +24,9 @@
   --accent-orange: #ffc091;
   --accent-cyan: #38c8ff;
   --focus: var(--ink-deep);
-  --font-body: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-body: "Geist Variable", Geist, system-ui, sans-serif;
   --font-display: var(--font-body);
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --space-xxs: 2px;
   --space-xs: 4px;
   --space-sm: 8px;

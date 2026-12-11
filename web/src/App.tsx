@@ -75,7 +75,7 @@ function Shell({ owner = false }: { owner?: boolean }) {
       <header className={`site-header${owner ? " workspace-header" : ""}`}>
         <div className="site-bar container">
           {owner && <WorkspaceMenu />}
-          <Link to="/" className="wordmark"><img src={`${import.meta.env.BASE_URL}hocku-mark.svg`} alt="" width="32" height="32" />Hocku</Link>
+          <Link to="/" className="wordmark"><img src={`${import.meta.env.BASE_URL}hocku-logo.webp`} alt="" width="32" height="32" />Hocku</Link>
           <Badge>Onyx testnet</Badge>
           {owner && (state.status === "connected" || !["/app", "/reserve", "/goal", "/invoices/new"].includes(pathname)) && <WalletStatus />}
         </div>

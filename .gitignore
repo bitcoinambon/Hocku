@@ -2,6 +2,8 @@
 /docs/
 __pycache__/
 *.pyc
+# Original brand artwork (kept locally; optimized derivatives ship from web/public)
+web/brand/
 /web/node_modules/
 /web/dist/
 .env

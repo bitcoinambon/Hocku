@@ -1,4 +1,4 @@
-<img src="web/public/hocku-mark.svg" width="48" height="48" alt="" />
+<img src="web/public/hocku-logo.webp" width="48" height="48" alt="" />
 
 # Hocku
 
@@ -8,11 +8,11 @@ Hocku is a freelance invoice and savings app on **Gno.land Onyx testnet**. A cli
 
 Built for the **Gnome Tavern Hackathon**.
 
-- Public site (invoice + split release): <https://hocku.vercel.app/>
+- Public site: <https://hocku.vercel.app/>
 - Network: `onyx-1` · RPC `https://rpc.onyx.testnets.gno.land`
 - Asset: native `ugnot` (test funds only)
 
-> The public site still serves the earlier invoice + split build. The Simulation-mode web build and the Hocku Credit views are committed on feature branches but have not been pushed or deployed. The on-chain simulation realm is live and independently verifiable.
+> The public site serves the current web release: invoice settlement, the labeled Simulation-mode reserve, and the Hocku Credit product preview with a UI that stays gated on a credit manifest. The Hocku Credit realm is implemented and locally verified but has not been deployed to Onyx.
 
 ## What works today
 
@@ -41,7 +41,7 @@ The freelancer deploys idle reserve into the one strategy pinned by the deployme
 
 The live simulation deployment uses a separate fixture realm. The demo operator moves native test tokens that were already deposited into the fixture; the web labels the strategy **Simulation mode** and names the fixture as the source. A raw transfer to a wallet bypasses the invoice flow.
 
-### 3. Hocku Credit (branch `feat/hocku-credit`)
+### 3. Hocku Credit (web preview live; realm not deployed)
 
 Hocku Credit replaces the external adapter with an internal native-GNOT pool:
 
