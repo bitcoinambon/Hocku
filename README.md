@@ -12,6 +12,8 @@ Built for the **Gnome Tavern Hackathon**.
 - Network: `onyx-1` · RPC `https://rpc.onyx.testnets.gno.land`
 - Asset: native `ugnot` (test funds only)
 
+> The public site still serves the earlier invoice + split build. The Simulation-mode web build and the Hocku Credit views are committed on feature branches but have not been pushed or deployed. The on-chain simulation realm is live and independently verifiable.
+
 ## What works today
 
 | Area | Status | Evidence |
