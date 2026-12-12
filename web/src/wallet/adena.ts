@@ -25,11 +25,14 @@ declare global {
 
 export interface WalletIdentity { address: string; chainId: string; rpcUrl: string }
 
+const ADENA_ONYX_RPC = "https://onyx.rpc.onbloc.xyz/";
+
 export function onOnyx(identity: WalletIdentity): boolean {
   if (identity.chainId !== ONYX_CHAIN) return false;
   try {
     // URL canonicalizes the default HTTPS port Adena may include.
-    return new URL(identity.rpcUrl).href === new URL(ONYX_RPC).href;
+    const rpc = new URL(identity.rpcUrl).href;
+    return rpc === new URL(ONYX_RPC).href || rpc === ADENA_ONYX_RPC;
   } catch {
     return false;
   }
@@ -62,7 +65,7 @@ export async function prepareCall(
   wallet: Adena, expected: WalletIdentity, deployment: Deployment, call: Call, isCurrent: () => boolean,
 ): Promise<() => Promise<Reply>> {
   if (!onOnyx(expected) || deployment.chainId !== ONYX_CHAIN || deployment.rpcUrl !== ONYX_RPC) {
-    throw new Error("Select Onyx testnet with the official RPC in Adena before signing.");
+    throw new Error("Select Onyx testnet with a supported RPC in Adena before signing.");
   }
   if (!/^[A-Z][A-Za-z0-9]*$/.test(call.method)) throw new Error("Invalid realm operation.");
   const attached = ugnot(call.attachedUgnot);

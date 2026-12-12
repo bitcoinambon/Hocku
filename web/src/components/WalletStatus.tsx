@@ -1,5 +1,6 @@
 import { Badge, Button } from "./ui";
 import { useWallet } from "../wallet/context";
+import { ONYX_CHAIN } from "../chain/manifest";
 
 export function WalletStatus() {
   const { state, connect, refresh } = useWallet();
@@ -9,6 +10,7 @@ export function WalletStatus() {
   const missing = state.status === "missing";
   const hint = missing ? "Adena was not detected in this browser profile."
     : state.status === "error" ? state.message
+    : wrongNetwork && state.identity.chainId === ONYX_CHAIN ? "Onyx is selected with an unsupported RPC. Use the default Onyx network in Adena."
     : wrongNetwork ? "Adena is connected. Open Adena, turn on Testnet Mode, and select Onyx (onyx-1)." : "";
 
   return <div className="wallet-status">

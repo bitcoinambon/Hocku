@@ -71,6 +71,10 @@ test("Adena reconnects and signs only for the current account on the pinned netw
   const officialWithPort = wallet({ ...identity, rpcUrl: `${ONYX_RPC}:443/` });
   await (await prepareCall(officialWithPort, identity, deployment, intent, () => true))();
   assert.equal(officialWithPort.requests.length, 1);
+  const adenaIdentity = { ...identity, rpcUrl: "https://onyx.rpc.onbloc.xyz" };
+  const adenaDefault = wallet(adenaIdentity);
+  await (await prepareCall(adenaDefault, adenaIdentity, deployment, intent, () => true))();
+  assert.equal(adenaDefault.requests.length, 1);
   for (const changed of [{ ...identity, address: bob }, { ...identity, chainId: "gnoland-1" }, { ...identity, rpcUrl: "https://other.example" }]) {
     const other = wallet(changed);
     await assert.rejects(prepareCall(other, identity, deployment, intent, () => true), /changed/);
