@@ -9,6 +9,7 @@ type WalletState =
 const WalletContext = createContext<{
   state: WalletState;
   connect: () => Promise<void>;
+  refresh: () => Promise<void>;
   isCurrent: (identity: WalletIdentity) => boolean;
 } | undefined>(undefined);
 
@@ -65,6 +66,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   return <WalletContext.Provider value={{
     state, connect,
+    refresh: () => read(false),
     isCurrent: (identity) => identity === current.current,
   }}>{children}</WalletContext.Provider>;
 }
